@@ -7,27 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const TUTORIAL_STORAGE_KEY = 'echoWeaverTutorialSeen';
 
-    debugLog('DOM content loaded');
-    debugLog('=== SCRIPT LOADING CHECK ===');
-    debugLog('Document ready state:', document.readyState);
-    debugLog('UniversalControls in window:', !!window.UniversalControls);
-    debugLog('UniversalControls type:', typeof window.UniversalControls);
-    debugLog('All window properties containing "Control":', Object.keys(window).filter(key => key.includes('Control')));
-    debugLog('All window properties containing "Universal":', Object.keys(window).filter(key => key.includes('Universal')));
-    debugLog('SETTINGS available:', typeof SETTINGS);
-    debugLog('Game class available:', typeof Game);
-    debugLog('Script loading order check - all scripts loaded');
-    debugLog('Complete script load order:', window.scriptLoadOrder);
-    debugLog('=== COMPREHENSIVE UNIVERSAL CONTROLS DIAGNOSTIC ===');
-    debugLog('1. UniversalControls in window:', !!window.UniversalControls);
-    debugLog('2. UniversalControls type:', typeof window.UniversalControls);
-    debugLog('3. UniversalControls constructor:', window.UniversalControls);
-    debugLog('4. All window properties:', Object.keys(window).filter(key => key.includes('Control') || key.includes('Universal')));
-    debugLog('5. Script load order:', window.scriptLoadOrder);
-    debugLog('6. Document ready state:', document.readyState);
-    debugLog('7. SETTINGS loaded:', typeof SETTINGS);
-    debugLog('8. Game class loaded:', typeof Game);
-    
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
                     (navigator.maxTouchPoints && navigator.maxTouchPoints > 2);
     
@@ -61,13 +40,13 @@ document.addEventListener('DOMContentLoaded', () => {
     SETTINGS.HEIGHT = canvas.height;
     
     const soundConfig = {
-        wave_create: '/static/assets/sounds/create_wave.wav',
-        enemy_hit: '/static/assets/sounds/enemy_hit.wav',
-        game_over: '/static/assets/sounds/game_over.wav',
-        powerup_collect: '/static/assets/sounds/powerup_collect.wav',
-        echo_burst: '/static/assets/sounds/echo_burst.wav',
-        boss_spawn: '/static/assets/sounds/enemy_hit.wav',
-        multi_wave: '/static/assets/sounds/create_wave.wav'
+        wave_create: 'static/assets/sounds/create_wave.wav',
+        enemy_hit: 'static/assets/sounds/enemy_hit.wav',
+        game_over: 'static/assets/sounds/game_over.wav',
+        powerup_collect: 'static/assets/sounds/powerup_collect.wav',
+        echo_burst: 'static/assets/sounds/echo_burst.wav',
+        boss_spawn: 'static/assets/sounds/enemy_hit.wav',
+        multi_wave: 'static/assets/sounds/create_wave.wav'
     };
 
     const sounds = Object.entries(soundConfig).reduce((acc, [name, path]) => {
@@ -130,8 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
     debugLog('Loaded player name from cookie:', playerName);
     }
     
-    fetch('/api/highscores')
-        .then(response => response.json())
+    ScoreStore.list()
         .then(highscores => {
             debugLog('Initial highscores:', highscores);
             
@@ -180,20 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             setCookie('playerName', playerName, 30);
             
-            fetch('/api/player', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ name: playerName })
-            })
-            .then(response => response.json())
-            .then(data => {
-                debugLog('Player name saved successfully');
-            })
-            .catch(error => {
-                console.error('Error saving player name:', error);
-            });
+            ScoreStore.savePlayer(playerName);
         }
         
         if (startScreen) startScreen.classList.add('hidden');
@@ -249,116 +214,16 @@ document.addEventListener('DOMContentLoaded', () => {
     submitScoreButton.addEventListener('click', () => {
         debugLog('Submit score button clicked');
         
-        let name = playerName;
-        
-        if (!name || name.trim() === '') {
-            name = 'Anonymous';
-            
-            if (name !== 'Anonymous') {
-                playerName = name;
-                
-                fetch('/api/player', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        name: playerName
-                    })
-                })
-                .then(response => {
-                    debugLog('Player name saved successfully');
-                })
-                .catch(error => {
-                    console.error('Error saving player name:', error);
-                });
-            }
-        }
+        const name = playerName && playerName.trim() !== '' ? playerName : 'Anonymous';
         
         game.saveHighScore(name);
         
         submitScoreButton.disabled = true;
         submitScoreButton.textContent = 'Score Submitted!';
-        
-        fetch('/api/highscores')
-            .then(response => response.json())
-            .then(highscores => {
-                debugLog('Received highscores after submit:', highscores);
-                updateLeaderboard(highscores);
-            })
-            .catch(error => console.error('Error updating leaderboard:', error));
     });
     
     function updateLeaderboard(highscores) {
-    debugLog('Updating leaderboard with:', highscores);
-
-        if (!Array.isArray(highscores)) {
-            console.error('Highscores is not an array:', typeof highscores);
-            highscores = [];
-        }
-
-        const leaderboardElements = document.querySelectorAll('#leaderboard-entries');
-    debugLog('Number of leaderboard elements found in updateLeaderboard:', leaderboardElements.length);
-        if (leaderboardElements.length > 1) {
-            console.error('Multiple leaderboard elements found with the same ID!');
-            for (let i = 1; i < leaderboardElements.length; i++) {
-                leaderboardElements[i].parentNode.removeChild(leaderboardElements[i]);
-            }
-            debugLog('Removed duplicate leaderboard elements, keeping only the first one');
-        }
-        
-        const leaderboardContainer = document.getElementById('leaderboard');
-        if (leaderboardContainer) {
-            const oldLeaderboardEntries = document.getElementById('leaderboard-entries');
-            if (oldLeaderboardEntries) {
-                oldLeaderboardEntries.parentNode.removeChild(oldLeaderboardEntries);
-            }
-            
-            const newLeaderboardEntries = document.createElement('div');
-            newLeaderboardEntries.id = 'leaderboard-entries';
-            leaderboardContainer.appendChild(newLeaderboardEntries);
-            
-            const uniqueScores = {};
-            highscores.forEach(entry => {
-                if (!entry) return;
-                
-                const name = entry.name || 'Anonymous';
-                const score = entry.score || 0;
-                
-                if (!uniqueScores[name] || score > uniqueScores[name]) {
-                    uniqueScores[name] = score;
-                }
-            });
-            
-            const uniqueHighscores = Object.entries(uniqueScores).map(([name, score]) => ({
-                name,
-                score
-            }));
-            
-            uniqueHighscores.sort((a, b) => b.score - a.score);
-            
-            debugLog('Current player for highlighting:', playerName);
-            
-            uniqueHighscores.forEach((entry, index) => {
-                const entryElement = document.createElement('div');
-                entryElement.className = 'leaderboard-entry';
-                if (entry.name === playerName) {
-                    entryElement.classList.add('current-player');
-                }
-                
-                entryElement.innerHTML = `${index + 1}. ${entry.name}<span>${entry.score}</span>`;
-                newLeaderboardEntries.appendChild(entryElement);
-            });
-            
-            if (uniqueHighscores.length === 0) {
-                const emptyElement = document.createElement('div');
-                emptyElement.className = 'leaderboard-entry';
-                emptyElement.textContent = 'No high scores yet!';
-                newLeaderboardEntries.appendChild(emptyElement);
-            }
-        } else {
-            console.error('Leaderboard container not found!');
-        }
+        ScoreStore.render(highscores, playerName);
     }
     
     game.autoSubmitScore = function() {
@@ -371,15 +236,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitScoreButton.disabled = true;
                 submitScoreButton.textContent = 'Score Submitted!';
             }
-            
-            fetch('/api/highscores')
-                .then(response => response.json())
-                .then(highscores => {
-                    debugLog('Received highscores after auto-submit:', highscores);
-                    updateLeaderboard(highscores);
-                })
-                .catch(error => console.error('Error updating leaderboard:', error));
-            
             return true;
         }
         return false;
@@ -547,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: 'Draw Sound Waves',
                         description: 'Touch and drag to sketch a line. Release to blast enemies with a sound wave that follows your stroke.',
                         media: {
-                            src: '/static/images/tutorial-mobile-draw.svg',
+                            src: 'static/images/tutorial-mobile-draw.svg',
                             alt: 'Finger drawing a sound wave on a phone screen'
                         }
                     },
@@ -555,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: 'Trigger Echo Burst',
                         description: 'Tap the Echo Burst button when it glows to clear enemies near the core and buy yourself time.',
                         media: {
-                            src: '/static/images/tutorial-mobile-burst.svg',
+                            src: 'static/images/tutorial-mobile-burst.svg',
                             alt: 'Echo Burst button activated on mobile HUD'
                         }
                     },
@@ -563,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: 'Swap Wave Modes',
                         description: 'Tap the wave icon or triple-tap the arena to rotate between Normal, Focused, and Wide waves for different strategies.',
                         media: {
-                            src: '/static/images/tutorial-mobile-tap.svg',
+                            src: 'static/images/tutorial-mobile-tap.svg',
                             alt: 'Player cycling wave modes with taps'
                         }
                     }
@@ -573,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: 'Draw Sound Waves',
                         description: 'Click and drag a path from the core. Release to unleash a wave that follows your line and slices through enemies.',
                         media: {
-                            src: '/static/images/tutorial-desktop-draw.svg',
+                            src: 'static/images/tutorial-desktop-draw.svg',
                             alt: 'Mouse drawing a wave path around the core'
                         }
                     },
@@ -581,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: 'Switch Wave Modes',
                         description: 'Press 1, 2, or 3 to swap between Normal, Focused, and Wide waves. Each mode changes damage, width, and reach.',
                         media: {
-                            src: '/static/images/tutorial-desktop-keys.svg',
+                            src: 'static/images/tutorial-desktop-keys.svg',
                             alt: 'Keyboard keys 1, 2, and 3 highlighted for wave modes'
                         }
                     },
@@ -589,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: 'Echo Burst & Pause',
                         description: 'Press SPACE to fire an Echo Burst that detonates nearby enemies. Need a breather? Press ESC or P to pause and plan.',
                         media: {
-                            src: '/static/images/tutorial-desktop-space.svg',
+                            src: 'static/images/tutorial-desktop-space.svg',
                             alt: 'Space bar triggering an Echo Burst ability'
                         }
                     }
@@ -875,13 +731,4 @@ document.addEventListener('DOMContentLoaded', () => {
     
     addVisualEffects();
     
-    const debugButton = document.getElementById('debug-button');
-    if (debugButton) {
-        debugButton.addEventListener('click', () => {
-            debugLog('Debug button clicked, resetting data');
-            if (window.resetMockAPI) {
-                window.resetMockAPI();
-            }
-        });
-    }
 }); 

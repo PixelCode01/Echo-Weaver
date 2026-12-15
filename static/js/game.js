@@ -1038,7 +1038,6 @@ class Game {
             playerNameContainer.style.display = 'none';
         }
         const autoSubmitted = this.autoSubmitScore ? this.autoSubmitScore() : false;
-        console.log('Auto-submitted score:', autoSubmitted);
         this._loadHighScores();
     }
     _animateScoreCounter(element, start, end) {
@@ -1066,105 +1065,22 @@ class Game {
     }
     
     async _loadHighScores() {
-        try {
-            const response = await fetch('/api/highscores');
-            let highscores = await response.json();
-            
-            console.log('Loaded highscores (raw data):', highscores);
-            if (!Array.isArray(highscores)) {
-                console.error('Highscores is not an array:', typeof highscores);
-                highscores = [];
-            }
-            const leaderboardElements = document.querySelectorAll('#leaderboard-entries');
-            console.log('Number of leaderboard elements found:', leaderboardElements.length);
-            if (leaderboardElements.length > 1) {
-                console.error('Multiple leaderboard elements found with the same ID!');
-                for (let i = 1; i < leaderboardElements.length; i++) {
-                    leaderboardElements[i].parentNode.removeChild(leaderboardElements[i]);
-                }
-                console.log('Removed duplicate leaderboard elements, keeping only the first one');
-            }
-            const leaderboardContainer = document.getElementById('leaderboard');
-            if (leaderboardContainer) {
-                const oldLeaderboardEntries = document.getElementById('leaderboard-entries');
-                if (oldLeaderboardEntries) {
-                    oldLeaderboardEntries.parentNode.removeChild(oldLeaderboardEntries);
-                }
-                const newLeaderboardEntries = document.createElement('div');
-                newLeaderboardEntries.id = 'leaderboard-entries';
-                leaderboardContainer.appendChild(newLeaderboardEntries);
-                const uniqueScores = {};
-                highscores.forEach(entry => {
-                    if (!entry) return;
-                    
-                    const name = entry.name || 'Anonymous';
-                    const score = entry.score || 0;
-                    if (!uniqueScores[name] || score > uniqueScores[name]) {
-                        uniqueScores[name] = score;
-                    }
-                });
-                const uniqueHighscores = Object.entries(uniqueScores).map(([name, score]) => ({
-                    name,
-                    score
-                }));
-                
-                uniqueHighscores.sort((a, b) => b.score - a.score);
-                const currentPlayerName = this.playerName || '';
-                console.log('Current player for highlighting:', currentPlayerName);
-                uniqueHighscores.forEach((entry, index) => {
-                    const entryElement = document.createElement('div');
-                    entryElement.className = 'leaderboard-entry';
-                    if (entry.name === currentPlayerName) {
-                        entryElement.classList.add('current-player');
-                    }
-                    
-                    entryElement.innerHTML = `${index + 1}. ${entry.name}<span>${entry.score}</span>`;
-                    newLeaderboardEntries.appendChild(entryElement);
-                });
-                if (uniqueHighscores.length === 0) {
-                    const emptyElement = document.createElement('div');
-                    emptyElement.className = 'leaderboard-entry';
-                    emptyElement.textContent = 'No high scores yet!';
-                    newLeaderboardEntries.appendChild(emptyElement);
-                }
-            }
-        } catch (error) {
-            console.error('Error loading high scores:', error);
-        }
+        const scores = await ScoreStore.list();
+        ScoreStore.render(scores, this.playerName || '');
+        return scores;
     }
-    
+
     async saveHighScore(name) {
         const playerName = name || this.playerName || 'Anonymous';
-        console.log('Saving high score for:', playerName, 'Score:', this.score);
         this._setCookie('playerName', playerName, 30);
-        
-        try {
-            const response = await fetch('/api/highscores', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    name: playerName,
-                    score: this.score
-                })
-            });
-            
-            if (response.ok) {
-                this.autoSubmitted = true;
-                console.log('Auto-submitted score:', this.autoSubmitted);
-                await this._loadHighScores();
-                return true;
-            } else {
-                console.error('Error submitting high score:', response.statusText);
-                return false;
-            }
-        } catch (error) {
-            console.error('Error submitting high score:', error);
-            return false;
+        const saved = await ScoreStore.submit(playerName, this.score);
+        if (saved) {
+            this.autoSubmitted = true;
+            await this._loadHighScores();
         }
+        return saved;
     }
-    
+
     reset() {
         this.state = 'playing';
         this.score = 0;
