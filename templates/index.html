@@ -12,10 +12,10 @@
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/icon-192.png') }}">
 </head>
 <body>
-    <div id="game-container">
+    <main id="game-container">
         <div id="start-screen" class="screen">
             <h1>ECHO WEAVER</h1>
-            <div class="instructions">
+            <div class="instructions" tabindex="0" aria-label="How to play">
                 <p>Defend the core by creating sound waves!</p>
                 
                 <div class="desktop-instructions">
@@ -88,7 +88,7 @@
         <div id="tutorial-overlay" class="tutorial-overlay hidden">
             <div class="tutorial-content"></div>
         </div>
-    </div>
+    </main>
     
     <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
     <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
