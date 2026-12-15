@@ -1,9 +1,12 @@
 # Echo Weaver
 
-Defend the core by creating powerful sound waves! Play now: [https://pixel01.pythonanywhere.com](https://pixel01.pythonanywhere.com)
+A browser arcade game: enemies close in on the core in the middle of the screen, and you draw lines to send sound waves through them.
 
-## About
-Echo Weaver is a fast-paced arcade defense game. Your goal is to protect the glowing core at the center of the screen by creating sound waves to destroy incoming enemies. Survive as long as you can, rack up combos, and climb the leaderboard!
+**Play it:** https://pixelcode01.github.io/Echo-Weaver/
+
+![Echo Weaver gameplay](docs/screenshot.png)
+
+The game itself is plain JavaScript on a canvas (`static/js`). A small Flask app serves the pages and keeps a shared top-10 leaderboard. The GitHub Pages build has no server, so scores there are saved in your browser's localStorage instead.
 
 ## How to Play
 - Enemies spawn from the edges and move toward the core.
@@ -27,20 +30,20 @@ Echo Weaver is a fast-paced arcade defense game. Your goal is to protect the glo
 - **Touch Cooldown (mobile):** Shows when you can draw the next wave. The bar fills as you wait.
 
 ## Enemy Types (by Score Range)
-- **0-10:** Basic Enemy – Simple movement
-- **10-20:** Zigzag Enemy – Moves in a zigzag pattern
-- **20-45:** Ghost Enemy – Requires multiple hits
-- **45-90:** Charger Enemy – Charges at high speed
-- **90-150:** Splitter Enemy – Splits into smaller enemies
-- **150-220:** Shielded Enemy – Has a protective shield
-- **220-300:** Teleporter Enemy – Teleports randomly
-- **300-400:** Reflector Enemy – Reflects waves back
-- **400-500:** Swarm Enemy – Spawns minions
-- **500-600:** TimeBomber Enemy – Explodes after a timer
-- **600-700:** Vortex Enemy – Creates a pulling vortex
-- **700-800:** Speedster Enemy – Very fast movement
-- **800-900:** SlowTank Enemy – Slow but armored
-- **900+:** Boss Enemy – Large, powerful enemies
+- **0-10:** Basic Enemy - Simple movement
+- **10-20:** Zigzag Enemy - Moves in a zigzag pattern
+- **20-45:** Ghost Enemy - Requires multiple hits
+- **45-90:** Charger Enemy - Charges at high speed
+- **90-150:** Splitter Enemy - Splits into smaller enemies
+- **150-220:** Shielded Enemy - Has a protective shield
+- **220-300:** Teleporter Enemy - Teleports randomly
+- **300-400:** Reflector Enemy - Reflects waves back
+- **400-500:** Swarm Enemy - Spawns minions
+- **500-600:** TimeBomber Enemy - Explodes after a timer
+- **600-700:** Vortex Enemy - Creates a pulling vortex
+- **700-800:** Speedster Enemy - Very fast movement
+- **800-900:** SlowTank Enemy - Slow but armored
+- **900+:** Boss Enemy - Large, powerful enemies
 
 ## Power-ups
 - **Invincibility:** Temporary invincibility for the core.
@@ -62,9 +65,52 @@ Echo Weaver is a fast-paced arcade defense game. Your goal is to protect the glo
 ## Tips
 - Use Focused mode for tough enemies and Wide mode for groups.
 - Save Echo Burst for emergencies when you're surrounded.
-- Collect power-ups as soon as you see them—they can turn the tide!
+- Collect power-ups as soon as you see them-they can turn the tide!
 - On mobile, watch the cooldown bar and plan your moves.
 - Keep an eye on the Fever Meter for big damage boosts.
 
-## Play Now
-Play Echo Weaver instantly at: [https://pixel01.pythonanywhere.com](https://pixel01.pythonanywhere.com)
+## Running locally
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python run.py
+```
+
+Then open http://localhost:5000.
+
+Settings, all optional:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SECRET_KEY` | random per start | Signs the session cookie that remembers the player name |
+| `HIGHSCORE_FILE` | `highscores/highscores.json` | Where the leaderboard is stored |
+| `FLASK_DEBUG` | off | Set to `1` for the Flask debugger when using `python run.py` |
+
+For a real server, run it under gunicorn: `gunicorn wsgi:application`.
+
+## Project layout
+
+```
+app.py                 Flask app: pages, leaderboard and player API
+static/js/game.js      Game loop, enemies, waves, scoring
+static/js/main.js      Input handling, menus, tutorial
+static/js/scores.js    Leaderboard client (server API or localStorage)
+templates/             Game page and guide
+scripts/build_static.py  Builds the static site for GitHub Pages
+tests/                 API and build tests
+```
+
+## Tests
+
+```bash
+pip install pytest
+pytest
+```
+
+CI runs the tests and a syntax check of the JavaScript on every push. Pushes to `main` also rebuild the static site and publish it to the `gh-pages` branch.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
