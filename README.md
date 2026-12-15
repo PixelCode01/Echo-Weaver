@@ -14,7 +14,7 @@ The game itself is plain JavaScript on a canvas (`static/js`). A small Flask app
 - Use different wave modes for different situations.
 - Collect power-ups for temporary boosts.
 - Use Echo Burst to clear nearby enemies in emergencies.
-- The game gets harder as your score increases!
+- The game gets harder as your score goes up.
 
 ## Controls
 - **Mouse:** Click and drag to draw a line; release to unleash a wave.
@@ -57,15 +57,15 @@ The game itself is plain JavaScript on a canvas (`static/js`). A small Flask app
 - **Multi Wave:** Creates multiple waves at once.
 
 ## Scoring, Combos & Achievements
-- Defeat enemies to earn points. Bosses give extra points!
+- Defeating enemies earns points; bosses are worth more.
 - Destroying enemies quickly builds combos for bonus points and fills the Fever Meter.
 - Critical hits and power-ups can boost your score even more.
-- Unlock achievements for high combos, defeating bosses, and surviving longer!
+- Achievements unlock for high combos, beating bosses and surviving longer.
 
 ## Tips
 - Use Focused mode for tough enemies and Wide mode for groups.
 - Save Echo Burst for emergencies when you're surrounded.
-- Collect power-ups as soon as you see them-they can turn the tide!
+- Grab power-ups early, before enemies get close.
 - On mobile, watch the cooldown bar and plan your moves.
 - Keep an eye on the Fever Meter for big damage boosts.
 
