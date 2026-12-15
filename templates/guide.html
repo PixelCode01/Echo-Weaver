@@ -8,6 +8,8 @@
     <title>Echo Weaver - Game Guide</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+    <link rel="manifest" href="{{ url_for('manifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/icon-192.png') }}">
     <style>
         html.guide-page,
         body.guide-page {
@@ -441,5 +443,10 @@
             </a>
         </div>
     </div>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('{{ url_for("service_worker") }}').catch(() => {});
+        }
+    </script>
 </body>
 </html> 

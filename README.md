@@ -6,7 +6,7 @@ A browser arcade game: enemies close in on the core in the middle of the screen,
 
 ![Echo Weaver gameplay](docs/screenshot.png)
 
-The game itself is plain JavaScript on a canvas (`static/js`). A small Flask app serves the pages and keeps a shared top-10 leaderboard. The GitHub Pages build has no server, so scores there are saved in your browser's localStorage instead.
+The game itself is plain JavaScript on a canvas (`static/js`). It can be installed as an app from the browser and works offline after the first visit. A small Flask app serves the pages and keeps a shared top-10 leaderboard. The GitHub Pages build has no server, so scores there are saved in your browser's localStorage instead.
 
 ## How to Play
 - Enemies spawn from the edges and move toward the core.
@@ -97,6 +97,7 @@ app.py                 Flask app: pages, leaderboard and player API
 static/js/game.js      Game loop, enemies, waves, scoring
 static/js/main.js      Input handling, menus, tutorial
 static/js/scores.js    Leaderboard client (server API or localStorage)
+static/sw.js           Service worker for offline play
 templates/             Game page and guide
 scripts/build_static.py  Builds the static site for GitHub Pages
 tests/                 API and build tests

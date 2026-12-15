@@ -4,7 +4,7 @@ import os
 import secrets
 import threading
 
-from flask import Flask, jsonify, render_template, request, session
+from flask import Flask, jsonify, render_template, request, send_from_directory, session
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -88,6 +88,20 @@ def index():
 @app.route("/guide")
 def guide():
     return render_template("guide.html")
+
+
+# The service worker and manifest are served from the site root so the worker
+# can control every page, not just /static/.
+@app.route("/sw.js")
+def service_worker():
+    response = send_from_directory(app.static_folder, "sw.js", mimetype="text/javascript")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@app.route("/manifest.webmanifest")
+def manifest():
+    return send_from_directory(app.static_folder, "manifest.webmanifest", mimetype="application/manifest+json")
 
 
 @app.route("/api/highscores", methods=["GET"])

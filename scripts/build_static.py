@@ -21,6 +21,8 @@ STATIC_FLAG = "<script>window.ECHO_WEAVER_STATIC = true;</script>"
 
 def make_relative(html):
     html = html.replace('="/static/', '="static/')
+    html = html.replace('href="/manifest.webmanifest"', 'href="manifest.webmanifest"')
+    html = html.replace("register('/sw.js')", "register('sw.js')")
     html = html.replace('href="/guide"', 'href="guide.html"')
     html = html.replace('href="/"', 'href="./"')
     return html.replace("</head>", f"    {STATIC_FLAG}\n</head>", 1)
@@ -38,6 +40,10 @@ def build(out_dir):
             raise SystemExit(f"{route} returned {response.status_code}")
         with open(os.path.join(out_dir, filename), "w", encoding="utf-8") as f:
             f.write(make_relative(response.get_data(as_text=True)))
+
+    # The worker has to sit at the site root to control the whole site.
+    for name in ("sw.js", "manifest.webmanifest"):
+        shutil.copy(os.path.join(ROOT, "static", name), os.path.join(out_dir, name))
 
     # GitHub Pages runs Jekyll by default, which skips some files.
     open(os.path.join(out_dir, ".nojekyll"), "w").close()

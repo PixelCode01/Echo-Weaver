@@ -91,3 +91,26 @@ def test_static_build(tmp_path):
     assert 'src="/static/' not in index
     assert (out / "guide.html").exists()
     assert (out / "static" / "js" / "scores.js").exists()
+
+
+def test_service_worker_and_manifest_are_served_from_root(client):
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200
+    assert "javascript" in sw.headers["Content-Type"]
+    assert sw.headers["Cache-Control"] == "no-cache"
+    manifest = client.get("/manifest.webmanifest")
+    assert manifest.status_code == 200
+    assert manifest.get_json()["name"] == "Echo Weaver"
+    page = client.get("/").get_data(as_text=True)
+    assert 'rel="manifest"' in page and "serviceWorker.register" in page
+
+
+def test_static_build_includes_pwa_files(tmp_path):
+    from scripts.build_static import build
+
+    build(str(tmp_path))
+    assert (tmp_path / "sw.js").exists()
+    assert (tmp_path / "manifest.webmanifest").exists()
+    index = (tmp_path / "index.html").read_text()
+    assert 'href="manifest.webmanifest"' in index
+    assert "register('sw.js')" in index

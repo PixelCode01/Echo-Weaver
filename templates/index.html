@@ -8,6 +8,8 @@
     <title>Echo Weaver</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+    <link rel="manifest" href="{{ url_for('manifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/icon-192.png') }}">
 </head>
 <body>
     <div id="game-container">
@@ -104,5 +106,10 @@
         document.addEventListener('contextmenu', event => event.preventDefault());
     </script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('{{ url_for("service_worker") }}').catch(() => {});
+        }
+    </script>
 </body>
 </html>
