@@ -37,13 +37,13 @@ The game itself is plain JavaScript on a canvas (`static/js`). A small Flask app
 - **90-150:** Splitter Enemy - Splits into smaller enemies
 - **150-220:** Shielded Enemy - Has a protective shield
 - **220-300:** Teleporter Enemy - Teleports randomly
-- **300-400:** Reflector Enemy - Reflects waves back
-- **400-500:** Swarm Enemy - Spawns minions
-- **500-600:** TimeBomber Enemy - Explodes after a timer
-- **600-700:** Vortex Enemy - Creates a pulling vortex
-- **700-800:** Speedster Enemy - Very fast movement
-- **800-900:** SlowTank Enemy - Slow but armored
-- **900+:** Boss Enemy - Large, powerful enemies
+- **300-390:** Reflector Enemy - Reflects waves back
+- **390-490:** Swarm Enemy - Spawns minions
+- **490-600:** TimeBomber Enemy - Explodes after a timer
+- **600-720:** Vortex Enemy - Creates a pulling vortex
+- **720-850:** Speedster Enemy - Very fast movement
+- **850-1000:** SlowTank Enemy - Slow but armored
+- **1000+:** Boss Enemy - Large, powerful enemies
 
 ## Power-ups
 - **Invincibility:** Temporary invincibility for the core.
@@ -78,7 +78,7 @@ pip install -r requirements.txt
 python run.py
 ```
 
-Then open http://localhost:5000.
+Then open http://localhost:5000. Add `?debug` to the URL to log game events to the browser console.
 
 Settings, all optional:
 

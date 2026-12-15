@@ -1,10 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const DEBUG = false;
-    const debugLog = (...args) => {
-        if (DEBUG) {
-            console.log(...args);
-        }
-    };
     const TUTORIAL_STORAGE_KEY = 'echoWeaverTutorialSeen';
 
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 

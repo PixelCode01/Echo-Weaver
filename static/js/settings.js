@@ -1,7 +1,8 @@
-console.log('=== SETTINGS.JS LOADING ===');
-window.scriptLoadOrder = window.scriptLoadOrder || [];
-window.scriptLoadOrder.push('settings.js');
-console.log('Script load order so far:', window.scriptLoadOrder);
+// Debug logging is off unless the page is opened with ?debug in the URL.
+window.ECHO_WEAVER_DEBUG = new URLSearchParams(window.location.search).has('debug');
+window.debugLog = (...args) => {
+    if (window.ECHO_WEAVER_DEBUG) console.log(...args);
+};
 
 const SETTINGS = {
     WIDTH: window.innerWidth,
@@ -205,4 +206,4 @@ function adjustSettingsForDevice() {
 adjustSettingsForDevice();
 Object.seal(SETTINGS);
 window.SETTINGS = SETTINGS;
-console.log('SETTINGS initialized:', window.SETTINGS);
+debugLog('SETTINGS initialized:', window.SETTINGS);

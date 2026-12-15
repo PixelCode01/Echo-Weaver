@@ -79,7 +79,7 @@ class Game {
                     }
                 }
                 
-                console.log(`Starting Wave ${this.waveManager.currentWave} with ${this.waveManager.enemiesToSpawn} enemies.`);
+                debugLog(`Starting Wave ${this.waveManager.currentWave} with ${this.waveManager.enemiesToSpawn} enemies.`);
                 document.getElementById('wave').textContent = this.waveManager.currentWave;
             },
             
@@ -96,13 +96,13 @@ class Game {
                 }
                 const minEnemiesOnScreen = Math.min(12, Math.floor(score / 50) + 1 + (hardMode ? 4 : 0));
                 if (this.enemies.length < minEnemiesOnScreen) {
-                    console.log(`Spawning enemy due to low count: ${this.enemies.length}/${minEnemiesOnScreen}`);
+                    debugLog(`Spawning enemy due to low count: ${this.enemies.length}/${minEnemiesOnScreen}`);
                     this._spawnEnemy();
                 }
                 this.waveManager.spawnTimer++;
                 if (this.waveManager.spawnTimer >= baseSpawnRate) {
                     this.waveManager.spawnTimer = 0;
-                    console.log(`Spawning enemy due to timer: baseSpawnRate=${baseSpawnRate}`);
+                    debugLog(`Spawning enemy due to timer: baseSpawnRate=${baseSpawnRate}`);
                     this._spawnEnemy();
                 }
                 this.waveManager.lastScoreCheck = score;
@@ -120,10 +120,10 @@ class Game {
                     } else {
                         this.waveManager.enemySpeed = Math.min(baseSpeed, SETTINGS.SPEED_LIMIT_AFTER_200);
                     }
-                    console.log(`Wave updated to ${newWave}, enemy speed: ${this.waveManager.enemySpeed}`);
+                    debugLog(`Wave updated to ${newWave}, enemy speed: ${this.waveManager.enemySpeed}`);
                 }
                 if (this.enemies.length === 0 && this.waveManager.spawnTimer > baseSpawnRate * 2) {
-                    console.log('Emergency spawn triggered - no enemies for too long');
+                    debugLog('Emergency spawn triggered - no enemies for too long');
                     this._spawnEnemy();
                     this.waveManager.spawnTimer = 0;
                 }
@@ -181,14 +181,14 @@ class Game {
         document.cookie = name + '=' + encodeURIComponent(value) + expires + '; path=/';
     }
     _loadSounds() {
-        console.log('Sound loading is handled by main.js');
+        debugLog('Sound loading is handled by main.js');
     }
     _playSound(soundName) {
-        console.log(`Playing sound: ${soundName} (placeholder - actual sound playing is handled by main.js)`);
+        debugLog(`Playing sound: ${soundName} (placeholder - actual sound playing is handled by main.js)`);
     }
     
     start() {
-        console.log('Starting game');
+        debugLog('Starting game');
         this.state = 'playing';
         this.score = 0;
         this.waveManager.currentWave = 0;
@@ -200,15 +200,15 @@ class Game {
     }
     
     handleEvent(event) {
-        console.log('=== GAME HANDLE EVENT ===');
-        console.log('Event type:', event.type);
-        console.log('Game state:', this.state);
-        console.log('Universal controls exist:', !!window.universalControls);
+        debugLog('=== GAME HANDLE EVENT ===');
+        debugLog('Event type:', event.type);
+        debugLog('Game state:', this.state);
+        debugLog('Universal controls exist:', !!window.universalControls);
         
         if (this.state === 'playing') {
             if ((event.type === 'mousedown' || event.type === 'mouseup') && 
                 window.universalControls && !window.universalControls.canInteractNow()) {
-                console.log('Wave creation blocked by universal controls cooldown');
+                debugLog('Wave creation blocked by universal controls cooldown');
                 return;
             }
             
@@ -225,9 +225,9 @@ class Game {
                 const minDistance = 20;
                 
                 if (distance >= minDistance) {
-                    console.log('=== WAVE CREATION ===');
-                    console.log('Distance:', distance, 'Min distance:', minDistance);
-                    console.log('Wave mode:', this.currentWaveMode);
+                    debugLog('=== WAVE CREATION ===');
+                    debugLog('Distance:', distance, 'Min distance:', minDistance);
+                    debugLog('Wave mode:', this.currentWaveMode);
                     
                     let waveParams = SETTINGS.WAVE_MODE_NORMAL;
                     if (this.currentWaveMode === 'focused') {
@@ -247,14 +247,14 @@ class Game {
                     
                     this.waves.push(newWave);
                     this._playSound('wave_create');
-                    console.log('Wave created successfully');
+                    debugLog('Wave created successfully');
                     
                     if (window.universalControls) {
                         window.universalControls.recordInteraction();
-                        console.log('Interaction recorded in game handleEvent');
+                        debugLog('Interaction recorded in game handleEvent');
                     }
                 } else {
-                    console.log('Wave creation blocked: distance too short');
+                    debugLog('Wave creation blocked: distance too short');
                     this.invalidWaveAttempt = {
                         start: this.startPos,
                         end: endPos,
@@ -284,35 +284,35 @@ class Game {
         if (this.state !== 'playing') return;
         
         if (this.score % 120 === 0 && this.score > 0) {
-            console.log('=== GAME STATE DEBUG ===');
-            console.log('Score:', this.score);
-            console.log('Enemies on screen:', this.enemies.length);
-            console.log('Waves active:', this.waves.length);
-            console.log('Wave manager state:', {
+            debugLog('=== GAME STATE DEBUG ===');
+            debugLog('Score:', this.score);
+            debugLog('Enemies on screen:', this.enemies.length);
+            debugLog('Waves active:', this.waves.length);
+            debugLog('Wave manager state:', {
                 currentWave: this.waveManager.currentWave,
                 waveActive: this.waveManager.waveActive,
                 enemiesToSpawn: this.waveManager.enemiesToSpawn,
                 spawnedEnemiesCount: this.waveManager.spawnedEnemiesCount,
                 spawnTimer: this.waveManager.spawnTimer
             });
-            console.log('Min enemies required:', Math.max(1, Math.min(8, Math.floor(this.score / 50) + 1)));
+            debugLog('Min enemies required:', Math.max(1, Math.min(8, Math.floor(this.score / 50) + 1)));
         }
         
         this.waveManager.update();
         const minEnemiesOnScreen = Math.max(1, Math.min(8, Math.floor(this.score / 50) + 1));
         if (this.enemies.length < minEnemiesOnScreen) {
             const enemiesToSpawn = minEnemiesOnScreen - this.enemies.length;
-            console.log(`Spawning ${enemiesToSpawn} enemies due to low count (${this.enemies.length}/${minEnemiesOnScreen})`);
+            debugLog(`Spawning ${enemiesToSpawn} enemies due to low count (${this.enemies.length}/${minEnemiesOnScreen})`);
             for (let i = 0; i < enemiesToSpawn; i++) {
                 this._spawnEnemy();
             }
         }
         if (this.enemies.length === 0) {
             this._spawnEnemy();
-            console.log('Emergency enemy spawn triggered - no enemies on screen');
+            debugLog('Emergency enemy spawn triggered - no enemies on screen');
         }
         if (!this.waveManager.waveActive && this.enemies.length === 0) {
-            console.log('Starting next wave due to no enemies and no active wave');
+            debugLog('Starting next wave due to no enemies and no active wave');
             this.waveManager.startNextWave();
         }
         let stuckEnemies = 0;
@@ -326,17 +326,17 @@ class Game {
             }
         }
         if (stuckEnemies > this.enemies.length * 0.5 && this.enemies.length > 0) {
-            console.log('Too many stuck enemies detected, spawning new ones');
+            debugLog('Too many stuck enemies detected, spawning new ones');
             this._spawnEnemy();
         }
         const currentTime = Date.now();
         if (this.enemies.length === 0 && (currentTime - this.lastEnemySpawnTime) > this.stuckTimeout) {
-            console.log('Timeout-based enemy spawn triggered');
+            debugLog('Timeout-based enemy spawn triggered');
             this._spawnEnemy();
             this.lastEnemySpawnTime = currentTime;
         }
         if (this.waveManager.waveActive && this.enemies.length === 0 && this.waveManager.spawnedEnemiesCount >= this.waveManager.enemiesToSpawn) {
-            console.log('Wave manager appears stuck, resetting wave state');
+            debugLog('Wave manager appears stuck, resetting wave state');
             this.waveManager.waveActive = false;
             this.waveManager.spawnedEnemiesCount = 0;
             this.waveManager.spawnTimer = 0;
@@ -346,17 +346,17 @@ class Game {
         const timeSinceLastScore = stuckDetectionTime - (this.lastScoreTime || stuckDetectionTime);
         if (!this.lastScoreTime) this.lastScoreTime = stuckDetectionTime;
         if (this.enemies.length === 0 && timeSinceLastEnemySpawn > 5000) {
-            console.log('=== GAME STUCK DETECTED ===');
-            console.log('Time since last enemy spawn:', timeSinceLastEnemySpawn);
-            console.log('Time since last score:', timeSinceLastScore);
-            console.log('Wave manager state:', {
+            debugLog('=== GAME STUCK DETECTED ===');
+            debugLog('Time since last enemy spawn:', timeSinceLastEnemySpawn);
+            debugLog('Time since last score:', timeSinceLastScore);
+            debugLog('Wave manager state:', {
                 currentWave: this.waveManager.currentWave,
                 waveActive: this.waveManager.waveActive,
                 enemiesToSpawn: this.waveManager.enemiesToSpawn,
                 spawnedEnemiesCount: this.waveManager.spawnedEnemiesCount,
                 spawnTimer: this.waveManager.spawnTimer
             });
-            console.log('Forcing enemy spawn...');
+            debugLog('Forcing enemy spawn...');
             for (let i = 0; i < 3; i++) {
                 this._spawnEnemy();
             }
@@ -549,7 +549,7 @@ class Game {
                 possibleTypes = ['boss'];
             }
         }
-        console.log('[SPAWN ENEMY] Score:', score, 'HardMode:', hardMode, 'isBossWave:', isBossWave, 'PossibleTypes:', possibleTypes);
+        debugLog('[SPAWN ENEMY] Score:', score, 'HardMode:', hardMode, 'isBossWave:', isBossWave, 'PossibleTypes:', possibleTypes);
         let weights = possibleTypes.map(type => {
             if (hardMode) {
                 switch(type) {
@@ -597,7 +597,7 @@ class Game {
             rand -= weights[idx];
         }
         enemyType = possibleTypes[idx] || 'basic';
-        console.log('[SPAWN ENEMY] Selected enemyType:', enemyType);
+        debugLog('[SPAWN ENEMY] Selected enemyType:', enemyType);
         let enemy;
         switch (enemyType) {
             case 'zigzag':
@@ -668,7 +668,7 @@ class Game {
         if (enemy) {
             this.addEnemy(enemy);
             this.lastEnemySpawnTime = Date.now();
-            console.log('[SPAWN ENEMY] Enemy created and pushed:', enemy.constructor.name, 'Total enemies:', this.enemies.length);
+            debugLog('[SPAWN ENEMY] Enemy created and pushed:', enemy.constructor.name, 'Total enemies:', this.enemies.length);
         } else {
             console.error('[SPAWN ENEMY] Failed to create enemy for type:', enemyType);
         }
@@ -775,7 +775,7 @@ class Game {
     }
     
     _handleEnemyDefeat(enemy, damage = 0) {
-        console.log(`Enemy defeated: type=${enemy.constructor.name}, score=${this.score}, enemies remaining=${this.enemies.length}`);
+        debugLog(`Enemy defeated: type=${enemy.constructor.name}, score=${this.score}, enemies remaining=${this.enemies.length}`);
         this.comboManager.addHit();
         const feverCharge = SETTINGS.FEVER_MODE_CHARGE_PER_HIT;
         const comboBonus = this.comboManager.comboCount >= 5 ? SETTINGS.COMBO_FEVER_BOOST : 0;
@@ -832,7 +832,7 @@ class Game {
             this.waveManager.spawnedEnemiesCount = 0;
             this.waveManager.spawnTimer = 0;
             this.waveManager.bossSpawned = false;
-            console.log('Boss defeated, boss wave complete. Ready for next wave.');
+            debugLog('Boss defeated, boss wave complete. Ready for next wave.');
         }
     }
     
@@ -1003,7 +1003,7 @@ class Game {
     }
     
     _gameOver() {
-        console.log('Game over called');
+        debugLog('Game over called');
         this.state = 'game_over';
         this._playSound('game_over');
         this.screenShake = new ScreenShake(10, 30);

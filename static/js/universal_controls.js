@@ -1,32 +1,32 @@
-console.log('=== UNIVERSAL CONTROLS SCRIPT LOADING ===');
-console.log('Script loading timestamp:', Date.now());
-console.log('Window object available:', !!window);
-console.log('Document ready state:', document.readyState);
-console.log('SETTINGS available:', typeof SETTINGS);
-console.log('Game class available:', typeof Game);
+debugLog('=== UNIVERSAL CONTROLS SCRIPT LOADING ===');
+debugLog('Script loading timestamp:', Date.now());
+debugLog('Window object available:', !!window);
+debugLog('Document ready state:', document.readyState);
+debugLog('SETTINGS available:', typeof SETTINGS);
+debugLog('Game class available:', typeof Game);
 
 window.scriptLoadOrder = window.scriptLoadOrder || [];
 window.scriptLoadOrder.push('universal_controls.js');
-console.log('Script load order so far:', window.scriptLoadOrder);
+debugLog('Script load order so far:', window.scriptLoadOrder);
 if (window.UniversalControls) {
     console.warn('UniversalControls already exists in window!');
 }
 window.UniversalControls = class UniversalControls {
     constructor(game) {
-        console.log('=== UNIVERSAL CONTROLS INITIALIZATION ===');
-        console.log('UniversalControls constructor called with game:', game);
-        console.log('Game state:', game?.state);
-        console.log('Game score:', game?.score);
+        debugLog('=== UNIVERSAL CONTROLS INITIALIZATION ===');
+        debugLog('UniversalControls constructor called with game:', game);
+        debugLog('Game state:', game?.state);
+        debugLog('Game score:', game?.score);
         
         this.game = game;
         this.gameScreen = document.getElementById('game-screen');
-        console.log('Game screen element:', this.gameScreen);
-        console.log('Game screen exists:', !!this.gameScreen);
+        debugLog('Game screen element:', this.gameScreen);
+        debugLog('Game screen exists:', !!this.gameScreen);
         
         this.lastInteractionTime = 0;
         this.canInteract = true;
         
-        console.log('Initial cooldown state:', {
+        debugLog('Initial cooldown state:', {
             lastInteractionTime: this.lastInteractionTime,
             canInteract: this.canInteract
         });
@@ -34,22 +34,22 @@ window.UniversalControls = class UniversalControls {
         this.createUniversalControls();
         this.addEventHandlers();
         
-        console.log('Universal controls initialized with cooldown settings:', {
+        debugLog('Universal controls initialized with cooldown settings:', {
             base: SETTINGS.MOBILE_TOUCH_COOLDOWN_BASE,
             max: SETTINGS.MOBILE_TOUCH_COOLDOWN_MAX,
             factor: SETTINGS.MOBILE_TOUCH_COOLDOWN_SCORE_FACTOR
         });
         
-        console.log('=== UNIVERSAL CONTROLS INITIALIZATION COMPLETE ===');
+        debugLog('=== UNIVERSAL CONTROLS INITIALIZATION COMPLETE ===');
     }
     
     createUniversalControls() {
-        console.log('=== CREATING UNIVERSAL CONTROLS UI ===');
+        debugLog('=== CREATING UNIVERSAL CONTROLS UI ===');
         
         this.controlsContainer = document.createElement('div');
         this.controlsContainer.id = 'universal-controls';
     this.controlsContainer.style.display = 'block';
-        console.log('Controls container created (visible):', this.controlsContainer);
+        debugLog('Controls container created (visible):', this.controlsContainer);
         
         if (!this.gameScreen) {
             console.error('Game screen not found! Cannot append controls.');
@@ -57,7 +57,7 @@ window.UniversalControls = class UniversalControls {
         }
         
         this.gameScreen.appendChild(this.controlsContainer);
-        console.log('Controls container appended to game screen (hidden)');
+        debugLog('Controls container appended to game screen (hidden)');
         
         this.interactionCooldownBar = document.createElement('div');
         this.interactionCooldownBar.id = 'interaction-cooldown-bar';
@@ -74,7 +74,7 @@ window.UniversalControls = class UniversalControls {
         this.interactionCooldownBar.style.borderRadius = '5px';
     this.interactionCooldownBar.style.display = 'none';
         this.controlsContainer.appendChild(this.interactionCooldownBar);
-        console.log('Interaction cooldown bar created and positioned');
+        debugLog('Interaction cooldown bar created and positioned');
         
         this.interactionCooldownLabel = document.createElement('div');
         this.interactionCooldownLabel.id = 'interaction-cooldown-label';
@@ -92,8 +92,8 @@ window.UniversalControls = class UniversalControls {
     this.interactionCooldownLabel.style.display = 'none';
         this.controlsContainer.appendChild(this.interactionCooldownLabel);
         
-        console.log('=== UNIVERSAL CONTROLS UI CREATION COMPLETE ===');
-        console.log('All elements created:', {
+        debugLog('=== UNIVERSAL CONTROLS UI CREATION COMPLETE ===');
+        debugLog('All elements created:', {
             container: !!this.controlsContainer,
             cooldownBar: !!this.interactionCooldownBar,
             cooldownLabel: !!this.interactionCooldownLabel
@@ -101,7 +101,7 @@ window.UniversalControls = class UniversalControls {
     }
     
     addEventHandlers() {
-        console.log('Universal controls event handlers skipped - buttons removed');
+        debugLog('Universal controls event handlers skipped - buttons removed');
     }
     
     updateCooldownDisplay() {
@@ -117,7 +117,7 @@ window.UniversalControls = class UniversalControls {
         const timeSinceLastInteraction = now - this.lastInteractionTime;
         const requiredCooldown = this.calculateInteractionCooldown();
         if (this.game.score % 60 === 0 && this.game.score > 0) {
-            console.log('Interaction cooldown debug:', {
+            debugLog('Interaction cooldown debug:', {
                 now,
                 lastInteractionTime: this.lastInteractionTime,
                 timeSinceLastInteraction,
@@ -159,10 +159,10 @@ window.UniversalControls = class UniversalControls {
     
     update() {
         if (this.game && this.game.score % 60 === 0 && this.game.score > 0) {
-            console.log('=== UNIVERSAL CONTROLS UPDATE CALLED ===');
-            console.log('Game state:', this.game.state);
-            console.log('Game score:', this.game.score);
-            console.log('Controls exist:', {
+            debugLog('=== UNIVERSAL CONTROLS UPDATE CALLED ===');
+            debugLog('Game state:', this.game.state);
+            debugLog('Game score:', this.game.score);
+            debugLog('Controls exist:', {
                 cooldownBar: !!this.interactionCooldownBar,
                 cooldownLabel: !!this.interactionCooldownLabel
             });
@@ -179,7 +179,7 @@ window.UniversalControls = class UniversalControls {
         const totalCooldown = baseCooldown + scoreBasedIncrease;
         const finalCooldown = Math.min(totalCooldown, maxCooldown);
         if (this.game.score % 50 === 0 && this.game.score > 0) {
-            console.log(`Interaction Cooldown Debug - Score: ${this.game.score}, Base: ${baseCooldown}ms, Score Increase: ${scoreBasedIncrease}ms, Final: ${finalCooldown}ms`);
+            debugLog(`Interaction Cooldown Debug - Score: ${this.game.score}, Base: ${baseCooldown}ms, Score Increase: ${scoreBasedIncrease}ms, Final: ${finalCooldown}ms`);
         }
         
         return finalCooldown;
@@ -192,13 +192,13 @@ window.UniversalControls = class UniversalControls {
         
         const canInteract = timeSinceLastInteraction >= requiredCooldown;
         if (this.game && this.game.score % 30 === 0 && this.game.score > 0) {
-            console.log('=== COOLDOWN CHECK DEBUG ===');
-            console.log('Current time:', now);
-            console.log('Last interaction time:', this.lastInteractionTime);
-            console.log('Time since last interaction:', timeSinceLastInteraction);
-            console.log('Required cooldown:', requiredCooldown);
-            console.log('Can interact:', canInteract);
-            console.log('Game score:', this.game.score);
+            debugLog('=== COOLDOWN CHECK DEBUG ===');
+            debugLog('Current time:', now);
+            debugLog('Last interaction time:', this.lastInteractionTime);
+            debugLog('Time since last interaction:', timeSinceLastInteraction);
+            debugLog('Required cooldown:', requiredCooldown);
+            debugLog('Can interact:', canInteract);
+            debugLog('Game score:', this.game.score);
         }
         
         return canInteract;
@@ -207,7 +207,7 @@ window.UniversalControls = class UniversalControls {
     recordInteraction() {
         this.lastInteractionTime = Date.now();
         this.canInteract = false;
-        console.log('Interaction recorded, cooldown started');
+        debugLog('Interaction recorded, cooldown started');
         this.addCooldownFeedback();
     }
     
@@ -239,13 +239,13 @@ window.UniversalControls = class UniversalControls {
         this.canInteract = true;
         this.interactionCooldownBar.style.display = 'none';
         this.interactionCooldownLabel.style.display = 'none';
-        console.log('Interaction cooldown reset');
+        debugLog('Interaction cooldown reset');
     }
 }
 
-console.log('=== UNIVERSAL CONTROLS SCRIPT LOADED ===');
-console.log('UniversalControls class available:', typeof window.UniversalControls);
-console.log('UniversalControls in window:', !!window.UniversalControls);
-console.log('Script execution completed successfully');
-console.log('Final window check - UniversalControls:', !!window.UniversalControls);
-console.log('Final window check - typeof:', typeof window.UniversalControls); 
+debugLog('=== UNIVERSAL CONTROLS SCRIPT LOADED ===');
+debugLog('UniversalControls class available:', typeof window.UniversalControls);
+debugLog('UniversalControls in window:', !!window.UniversalControls);
+debugLog('Script execution completed successfully');
+debugLog('Final window check - UniversalControls:', !!window.UniversalControls);
+debugLog('Final window check - typeof:', typeof window.UniversalControls); 
