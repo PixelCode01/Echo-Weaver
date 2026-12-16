@@ -1,0 +1,16 @@
+{
+  "name": "Echo Weaver",
+  "short_name": "Echo Weaver",
+  "description": "Arcade game: draw sound waves to protect the core.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    { "src": "static/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "static/images/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "static/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

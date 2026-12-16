@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Echo Weaver Game Guide - Learn how to play, enemy types, powerups, and more!">
+    <meta name="theme-color" content="#050505">
+    <title>Echo Weaver - Game Guide</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="static/images/icon-192.png">
+    <style>
+        html.guide-page,
+        body.guide-page {
+            min-height: 100%;
+            background: radial-gradient(circle at top, #101830 0%, #05060d 55%, #010104 100%);
+            overflow-y: auto;
+            color: #f0f6ff;
+        }
+
+        .guide-container {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: clamp(24px, 4vw, 48px);
+        }
+
+        .guide-header {
+            text-align: center;
+            margin-bottom: clamp(32px, 5vw, 56px);
+        }
+
+        .guide-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 3.4rem);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            color: #33f3ff;
+            text-shadow: 0 0 18px rgba(51, 243, 255, 0.45);
+        }
+
+        .guide-subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            color: rgba(240, 246, 255, 0.72);
+            margin-bottom: 24px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: rgba(51, 243, 255, 0.12);
+            color: #fff;
+            text-decoration: none;
+            border: 1px solid rgba(51, 243, 255, 0.4);
+            transition: transform 0.25s ease, background 0.25s ease;
+            font-weight: 600;
+        }
+
+        .back-button:hover,
+        .back-button:focus-visible {
+            background: rgba(51, 243, 255, 0.24);
+            transform: translateY(-2px);
+        }
+
+        .guide-section {
+            margin-bottom: clamp(28px, 4vw, 48px);
+            padding: clamp(20px, 3vw, 32px);
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(18, 28, 48, 0.85) 0%, rgba(9, 14, 24, 0.85) 100%);
+            border: 1px solid rgba(51, 243, 255, 0.12);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+            margin-bottom: 18px;
+            color: #33f3ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title span {
+            font-size: 1.4em;
+        }
+
+        .section-body {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: rgba(240, 246, 255, 0.82);
+        }
+
+        .section-body strong {
+            color: #fff;
+        }
+
+        .chip-set {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .two-column {
+            display: grid;
+            gap: clamp(16px, 2vw, 24px);
+        }
+
+        .two-column.desktop-mobile {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .card {
+            border-radius: 16px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .hud-callout {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .hud-item {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 16px;
+            align-items: start;
+            background: rgba(15, 24, 42, 0.68);
+            border-radius: 14px;
+            padding: 14px 18px;
+            border: 1px solid rgba(51, 243, 255, 0.18);
+        }
+
+        .hud-label {
+            font-weight: 600;
+            color: #33f3ff;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .list-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            margin-top: 18px;
+        }
+
+        .list-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .list-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .callout {
+            border-radius: 14px;
+            padding: 18px;
+            background: rgba(255, 214, 102, 0.14);
+            border: 1px solid rgba(255, 214, 102, 0.35);
+            margin-top: 18px;
+        }
+
+        .callout h3 {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #ffd666;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .footnote {
+            text-align: center;
+            margin-top: clamp(36px, 6vw, 64px);
+        }
+
+        .play-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 28px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff3ec9 0%, #5b65ff 100%);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            box-shadow: 0 12px 28px rgba(91, 101, 255, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .play-button:hover,
+        .play-button:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(91, 101, 255, 0.45);
+        }
+
+        @media (max-width: 600px) {
+            .hud-item {
+                grid-template-columns: 1fr;
+            }
+
+            .hud-label {
+                font-size: 0.85rem;
+            }
+
+            .card h3 {
+                font-size: 1rem;
+            }
+        }
+    </style>
+    <script>window.ECHO_WEAVER_STATIC = true;</script>
+</head>
+<body class="guide-page">
+    <main class="guide-container">
+        <div class="guide-header">
+            <h1 class="guide-title">Echo Weaver</h1>
+            <p class="guide-subtitle">A quick field manual for keeping the core alive and weaving the loudest echoes.</p>
+            <a href="./" class="back-button">
+                <span>Back</span>
+                <span>Return to the core</span>
+            </a>
+        </div>
+
+        <section class="guide-section">
+            <h2 class="section-title">Mission Brief</h2>
+            <div class="section-body">
+                <p>Echo Weaver is a survival arena where every line you draw becomes a destructive sound wave. Enemies converge on the crystalline core at the center of the arena—if they reach it, the run ends. Stay in motion, chain eliminations, and ride the rhythm of the battlefield for as long as you can.</p>
+                <div class="chip-set" aria-label="Key objectives">
+                    <span class="chip">Protect the core</span>
+                    <span class="chip">Draw → Release → Destroy</span>
+                    <span class="chip">Collect power-ups</span>
+                    <span class="chip">Climb the leaderboard</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 class="section-title">Controls at a Glance</h2>
+            <div class="two-column desktop-mobile">
+                <div class="card">
+                    <h3>Desktop</h3>
+                    <ul class="section-body">
+                        <li><strong>Click &amp; Drag:</strong> Sketch a path for your next wave, release to fire.</li>
+                        <li><strong>1 / 2 / 3:</strong> Swap between Normal, Focused, and Wide wave modes.</li>
+                        <li><strong>Spacebar:</strong> Trigger Echo Burst—an emergency pulse that nukes nearby threats.</li>
+                        <li><strong>Esc or P:</strong> Pause to catch your breath and strategize.</li>
+                        <li><strong>M:</strong> Turn sound on or off. The button in the top right does the same.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Mobile &amp; Tablet</h3>
+                    <ul class="section-body">
+                        <li><strong>Tap &amp; Drag:</strong> Draw a wave path with your finger and release to detonate.</li>
+                        <li><strong>Triple Tap:</strong> Anywhere in the arena to cycle through wave modes.</li>
+                        <li><strong>Echo Burst Button:</strong> Tap the glowing burst icon near the HUD to clear space.</li>
+                        <li><strong>Cooldown Bar:</strong> The yellow bar next to the burst button shows when you can draw again. Higher scores lengthen the cooldown slightly.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout" role="note">
+                <h3>Prime tip</h3>
+                <p>Short, precise lines are faster to cast. Use them to pick off stragglers while your Echo Burst recharges.</p>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 class="section-title">Reading the HUD</h2>
+            <div class="section-body">
+                <p>Your interface keeps you one step ahead. Here’s how to glance-and-go:</p>
+                <div class="hud-callout">
+                    <div class="hud-item">
+                        <span class="hud-label">Fever Meter</span>
+                        <p>Located bottom-left. Every consecutive kill pumps the bar. Once full, you enter Fever Mode—waves hit harder, glow brighter, and feel incredible.</p>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">Echo Burst Cooldown</span>
+                        <p>Cyan bar under the Fever Meter. When it fills, you can pop another defensive blast. Don’t waste it; burst when you’re boxed in.</p>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">Touch Cooldown</span>
+                        <p>Visible on every device near the HUD. It shows how soon you can sketch your next wave. Keep an eye on it when the arena gets hectic.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 class="section-title">Wave Modes</h2>
+            <div class="section-body">
+                <p>Swapping modes mid-fight is vital. Each one rewrites how your line becomes damage:</p>
+                <div class="list-grid">
+                    <div class="list-card">
+                        <h3>Normal</h3>
+                        <p>Balanced reach and damage. Default choice for most encounters.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Focused</h3>
+                        <p>Narrow beam, heavy punch. Aim at elites, shielded enemies, or bosses when you need raw power.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Wide</h3>
+                        <p>Stretches across the arena with lower damage per hit. Use it to soften swarms, then clean up with Normal or Burst.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 class="section-title">Enemy Field Guide</h2>
+            <div class="section-body">
+                <p>The longer you survive, the stranger the opposition gets. Expect the mix below to escalate as your score rises:</p>
+                <div class="list-grid">
+                    <div class="list-card">
+                        <h3>Standard Hostiles</h3>
+                        <p>Basic, Zigzag, and Speedster units rush the core with predictable patterns. Practice tracing lines that clip multiple targets at once.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Durability Checks</h3>
+                        <p>Ghosts and Shielded enemies shrug off single hits. Focused mode or chain reactions from explosions finish them faster.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Disruptors</h3>
+                        <p>Teleporters blink away, Reflectors bounce waves back, and Vortex units pull your path off-course. Stay adaptive—short lines give you time to react.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Swarm Architects</h3>
+                        <p>Splitter, Swarm, and TimeBomber enemies flood the field with extra bodies or delayed explosions. Keep an Echo Burst in reserve.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Boss Threats</h3>
+                        <p>Massive health pools, unique attacks, and score jackpots. Expect them every few waves—switch between Focused mode and Burst to stay in control.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 class="section-title">Power-Up Cache</h2>
+            <div class="section-body">
+                <p>Power-ups float into the arena at clutch moments. Tap or drag across them as fast as possible—each one lasts about five seconds unless noted.</p>
+                <div class="list-grid">
+                    <div class="list-card">
+                        <h3>Core Barrier</h3>
+                        <p>Makes the core invulnerable for a brief window. Perfect during swarms or boss phases.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Wave Boost</h3>
+                        <p>Pumps damage and speed. Pair with Focused mode to shred elites.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Slow Time</h3>
+                        <p>Slows enemies to a crawl. Ideal chance to reposition and stack combos.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Echo Nova</h3>
+                        <p>Instantly wipes the board. Use it when your burst is down and the screen is chaos.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Wide Band</h3>
+                        <p>Inflates wave width. Great for securing pick-ups and catching flankers.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Time Stop</h3>
+                        <p>Freezes the field outright. Stack waves while enemies are frozen to create huge chains.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Wave Magnet</h3>
+                        <p>Pulls enemies into your lines. Combine with Wide mode to sweep entire clusters.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Chain Reaction</h3>
+                        <p>Turns every explosion into a cascade. Drop lines through clustered foes for fireworks.</p>
+                    </div>
+                    <div class="list-card">
+                        <h3>Multi Wave</h3>
+                        <p>Instantly fires several waves. Use it the moment you pick it up for maximum coverage.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 class="section-title">Score, Combos &amp; Achievements</h2>
+            <div class="section-body">
+                <p>Points are only part of the high-score story—style matters too.</p>
+                <ul>
+                    <li><strong>Combos:</strong> Every enemy defeated adds to your chain. Drop a wave too late, and the combo decays — keep lines short and frequent.</li>
+                    <li><strong>Fever Mode:</strong> Triggered at full combo charge. Expect a double-damage surge and an electric glow over the arena.</li>
+                    <li><strong>Critical Hits:</strong> Random spikes of extra damage keep scores rising; chain reaction waves boost your odds.</li>
+                    <li><strong>Achievements:</strong> Boss Slayer, Combo Master, Wave Master, and Survivor award bonus flair on the leaderboard.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 class="section-title">Battlefield Wisdom</h2>
+            <div class="section-body">
+                <ul>
+                    <li>Draw diagonals that intersect multiple approach lanes—each wave can wipe more than one threat.</li>
+                    <li>Stagger Echo Burst and power-up usage. You always want one escape tool cooling down, not both.</li>
+                    <li>Rotate wave modes often. Start a swarm with Wide mode, then finish with Focused to avoid overkill.</li>
+                    <li>Keep moving your pointer or finger; standing still encourages enemies to cluster on the core.</li>
+                    <li>Boss waves reward patience. Watch for telegraphed attacks, then carve through exposed weak points.</li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="footnote">
+            <a href="./" class="play-button" aria-label="Start playing Echo Weaver">
+                Start the next run
+            </a>
+        </div>
+    </main>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html> 
