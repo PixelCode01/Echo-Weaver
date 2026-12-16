@@ -114,3 +114,11 @@ def test_static_build_includes_pwa_files(tmp_path):
     index = (tmp_path / "index.html").read_text()
     assert 'href="manifest.webmanifest"' in index
     assert "register('sw.js')" in index
+
+
+def test_bad_json_bodies_get_400_not_500(client):
+    for body in ('{"name": "x", "score": NaN}', '{"name": "x", "score": Infinity}', '[1, 2]', '"text"'):
+        res = client.post("/api/highscores", data=body, content_type="application/json")
+        assert res.status_code == 400, body
+    res = client.post("/api/player", data="[1]", content_type="application/json")
+    assert res.status_code == 400

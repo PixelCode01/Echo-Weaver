@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 import os
 import secrets
 import threading
@@ -35,6 +36,8 @@ def clean_name(value):
 def clean_score(value):
     """Return the score as an int, or None if it isn't a sane number."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if isinstance(value, float) and not math.isfinite(value):  # NaN and Infinity parse as JSON here
         return None
     score = int(value)
     if score < 0 or score > MAX_SCORE:
@@ -111,7 +114,9 @@ def get_highscores():
 
 @app.route("/api/highscores", methods=["POST"])
 def save_highscore():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
     name = clean_name(data.get("name")) or clean_name(session.get("player_name")) or "Anonymous"
     score = clean_score(data.get("score"))
     if score is None:
@@ -133,7 +138,9 @@ def get_player():
 
 @app.route("/api/player", methods=["POST"])
 def save_player():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
     name = clean_name(data.get("name"))
     if name is None:
         return jsonify({"success": False, "error": "name is required"}), 400
