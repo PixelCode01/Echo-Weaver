@@ -52,7 +52,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const DEFAULT_SOUND = 'wave_create';
     
+    const MUTE_STORAGE_KEY = 'echoWeaverMuted';
+    let muted = false;
+    try {
+        muted = localStorage.getItem(MUTE_STORAGE_KEY) === 'true';
+    } catch (storageError) {
+        debugLog('Unable to read mute setting:', storageError);
+    }
+
+    const muteButton = document.getElementById('mute-button');
+
+    function showMuteState() {
+        if (!muteButton) return;
+        muteButton.textContent = muted ? 'Sound off' : 'Sound on';
+        muteButton.setAttribute('aria-pressed', String(muted));
+    }
+
+    function toggleMute() {
+        muted = !muted;
+        try {
+            localStorage.setItem(MUTE_STORAGE_KEY, String(muted));
+        } catch (storageError) {
+            debugLog('Unable to save mute setting:', storageError);
+        }
+        if (muted) Object.values(sounds).forEach(sound => sound.pause());
+        showMuteState();
+    }
+
+    showMuteState();
+    if (muteButton) {
+        muteButton.addEventListener('click', event => {
+            toggleMute();
+            muteButton.blur(); // so Space still fires an Echo Burst
+        });
+    }
+    document.addEventListener('keydown', event => {
+        if ((event.key === 'm' || event.key === 'M') && !event.target.closest('input, textarea')) {
+            toggleMute();
+        }
+    });
+
     function playSound(soundName) {
+        if (muted) return;
         const sound = sounds[soundName] || sounds[DEFAULT_SOUND];
         if (sound) {
             sound.currentTime = 0;

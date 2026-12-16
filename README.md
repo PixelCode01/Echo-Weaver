@@ -22,6 +22,8 @@ The game itself is plain JavaScript on a canvas (`static/js`). It can be install
 - **1, 2, 3:** Switch between wave modes (Normal, Focused, Wide).
 - **Triple-tap (mobile):** Cycle through wave modes.
 - **SPACE:** Echo Burst (clears nearby enemies).
+- **Esc or P:** Pause. Tap the pause box to resume on a touch screen.
+- **M:** Sound on or off (also the button in the top right). The setting is remembered.
 - **Double-tap core (mobile):** Echo Burst.
 
 ## Progress Bars
