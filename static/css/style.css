@@ -1197,6 +1197,7 @@ body, html {
     border: 2px solid var(--accent-color);
     box-shadow: 0 0 30px rgba(255, 85, 170, 0.5);
     z-index: 1000;
+    cursor: pointer;
 }
 
 #pause-message h2 {

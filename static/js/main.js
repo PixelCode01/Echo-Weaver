@@ -71,6 +71,29 @@ document.addEventListener('DOMContentLoaded', () => {
     
     let playerName = '';
     let gamePaused = false;
+
+    function tutorialOpen() {
+        const overlay = document.getElementById('tutorial-overlay');
+        return !!overlay && !overlay.classList.contains('hidden');
+    }
+
+    // Pause shown to the player (Esc/P, or leaving the tab). The tutorial
+    // pauses the game too, but without this message.
+    function setPaused(paused) {
+        gamePaused = paused;
+        const message = document.getElementById('pause-message');
+        if (paused && !message) {
+            const box = document.createElement('div');
+            box.id = 'pause-message';
+            box.setAttribute('role', 'button');
+            box.tabIndex = 0;
+            box.innerHTML = '<h2>Game Paused</h2><p>Press Esc or P, or tap here, to resume</p>';
+            box.addEventListener('click', () => setPaused(false));
+            gameScreen.appendChild(box);
+        } else if (!paused && message) {
+            message.remove();
+        }
+    }
     
     function setCookie(name, value, days) {
         let expires = '';
@@ -202,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gameOverScreen.classList.add('hidden');
         gameScreen.classList.remove('hidden');
         
-        gamePaused = false;
+        setPaused(false);
     });
     
     submitScoreButton.addEventListener('click', () => {
@@ -361,20 +384,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     
+    // Leaving the tab pauses the game, and it stays paused until the player
+    // resumes it. It used to resume on its own, even after a manual pause.
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            debugLog('Game paused');
-            gamePaused = true;
-        } else {
-            debugLog('Game resumed');
-            lastTime = 0;
-            
-            const tutorialOverlay = document.getElementById('tutorial-overlay');
-            if (tutorialOverlay && !tutorialOverlay.classList.contains('hidden')) {
-                gamePaused = true;
-            } else {
-                gamePaused = false;
-            }
+        if (document.hidden && game.state === 'playing' && !tutorialOpen()) {
+            setPaused(true);
         }
     });
     
@@ -693,19 +707,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
-            if (game.state === 'playing') {
-                gamePaused = !gamePaused;
-                if (gamePaused) {
-                    const pauseMessage = document.createElement('div');
-                    pauseMessage.id = 'pause-message';
-                    pauseMessage.innerHTML = '<h2>Game Paused</h2><p>Press ESC or P to resume</p>';
-                    document.getElementById('game-screen').appendChild(pauseMessage);
-                } else {
-                    const pauseMessage = document.getElementById('pause-message');
-                    if (pauseMessage) {
-                        pauseMessage.remove();
-                    }
-                }
+            if (game.state === 'playing' && !tutorialOpen()) {
+                setPaused(!gamePaused);
             }
         }
     });
